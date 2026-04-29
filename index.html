@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>E-Noé Firebase</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px;
+      margin: 5px;
+      cursor: pointer;
+    }
+
+    img {
+      display: none;
+      margin-top: 10px;
+      width: 300px;
+      border: 2px solid black;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Monitoramento do Rio</h1>
+
+<button onclick="verRio()"> Ver foto do rio</button>
+<button onclick="enviar()"> Enviar alerta</button>
+
+
+<p id="status">Aguardando...</p>
+<img id="img">
+
+<script>
+
+const URL = "https://e-noe-45230-default-rtdb.firebaseio.com/alerta.json";
+
+// HTTP 
+function verRio() {
+  const img = document.getElementById("img");
+
+  img.src = "riocheio.jpeg"; // 🔥 nome correto
+  img.style.display = "block";
+
+  document.getElementById("status").innerText =
+    "Imagem do rio carregada";
+}
+
+// (publisher)
+function enviar() {
+  fetch(URL, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      mensagem: "RISCO DE ENCHENTE"
+    })
+  })
+  .then(() => {
+    document.getElementById("status").innerText =
+      "Alerta enviado para o Firebase";
+  })
+  .catch(() => {
+    document.getElementById("status").innerText =
+      "Erro ao enviar alerta";
+  });
+}
+
+// (subscriber)
+function verAlerta() {
+  fetch(URL)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.mensagem) {
+        document.getElementById("status").innerText =
+          "Alerta: " + data.mensagem;
+
+        const img = document.getElementById("img");
+        img.src =
+          "https://upload.wikimedia.org/wikipedia/commons/3/3a/Flooded_river.jpg";
+        img.style.display = "block";
+      } else {
+        document.getElementById("status").innerText =
+          "Nenhum alerta encontrado";
+      }
+    })
+    .catch(() => {
+      document.getElementById("status").innerText =
+        "Erro ao buscar alerta";
+    });
+}
+
+</script>
+
+</body>
+</html>
